@@ -11,7 +11,7 @@ Senior Data Engineer (R&D) specializing in real-time IoT telemetry and cloud dat
 ![Monthly Contributions](./assets/monthly-activity.svg)
 
 ---
-
+![Profile Overview](./assets/overview.svg)
 #### Focus Areas
 - **Real-Time Data & IoT:** High-throughput streaming pipelines (100k+ events/sec) with Azure Event Hubs, Kafka, OPC UA, and MQTT.
 - **Architecture & Systems:** Led technical architecture and development for Brinx AI; re-architected legacy batch telemetry into sub-2-second streaming pipelines.
