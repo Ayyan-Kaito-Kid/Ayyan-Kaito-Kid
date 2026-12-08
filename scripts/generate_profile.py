@@ -3,7 +3,90 @@ import os
 import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
+from xml.sax.saxutils import escape
 
+PROFILE_CONFIG = {
+    "name": "Ayyan Babar",
+    "location": "Lahore, Pakistan · Available for Consulting",
+    "roles": [
+        {
+            "title": "Senior Data Engineer (R&D)",
+            "subtitle": "Octopus Digital · Real-Time IoT Systems",
+        },
+        {
+            "title": "Independent Technical Consultant",
+            "subtitle": "Azure Cloud, Web Apps & Automation",
+        },
+    ],
+    "stack": [
+        ("Languages & Data", ["Python", "SQL", "PostgreSQL", "TimescaleDB", "SQL Server"]),
+        ("Cloud & Streaming", ["Microsoft Azure", "Event Hubs", "Apache Kafka", "OPC UA", "MQTT"]),
+        ("Infra & Delivery", ["Docker", "Ubuntu Linux", "GitHub Actions", "REST & WebSockets"]),
+    ],
+    "links": [
+        ("Web", "ayyanbabar.com"),
+        ("LinkedIn", "linkedin.com/in/ayyan-babar1"),
+        ("Email", "ayyan@ayyanbabar.com"),
+        ("GitHub", "@Ayyan-Kaito-Kid"),
+    ],
+}
+
+
+def build_overview_svg():
+    name = escape(PROFILE_CONFIG["name"])
+    location = escape(PROFILE_CONFIG["location"])
+
+    roles_svg = []
+    for idx, role in enumerate(PROFILE_CONFIG["roles"][:2]):
+        box_x = 32 + idx * 356
+        roles_svg.append(
+            f'<rect x="{box_x}" y="84" width="340" height="62" rx="6" fill="#f9fafb" stroke="#e5e7eb"/>'
+            f'<text x="{box_x + 14}" y="108" font-size="13" font-weight="600" fill="#111827">{escape(role["title"])}</text>'
+            f'<text x="{box_x + 14}" y="128" font-size="11.5" fill="#6b7280">{escape(role["subtitle"])}</text>'
+        )
+
+    stack_svg = []
+    for row_idx, (category, items) in enumerate(PROFILE_CONFIG["stack"]):
+        row_y = 188 + row_idx * 32
+        stack_svg.append(
+            f'<text x="32" y="{row_y + 15}" font-size="11.5" font-weight="500" fill="#6b7280">{escape(category)}</text>'
+        )
+        cursor_x = 168.0
+        for item in items:
+            pill_w = len(item) * 6.8 + 18
+            stack_svg.append(
+                f'<rect x="{cursor_x:.1f}" y="{row_y}" width="{pill_w:.1f}" height="22" rx="4" '
+                f'fill="#f3f4f6" stroke="#e5e7eb"/>'
+                f'<text x="{cursor_x + 9:.1f}" y="{row_y + 15}" font-size="11" font-weight="500" '
+                f'fill="#1f2937">{escape(item)}</text>'
+            )
+            cursor_x += pill_w + 8
+
+    link_positions = [32, 195, 415, 600]
+    links_svg = []
+    for idx, (label, value) in enumerate(PROFILE_CONFIG["links"][:4]):
+        lx = link_positions[idx]
+        links_svg.append(
+            f'<text x="{lx}" y="320" font-size="11.5" fill="#6b7280">{escape(label)}: '
+            f'<tspan font-weight="600" fill="#2563eb">{escape(value)}</tspan></text>'
+        )
+
+    return f"""<svg width="760" height="344" viewBox="0 0 760 344" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}
+  </style>
+  <rect x="0.5" y="0.5" width="759" height="343" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="32" y="35" font-size="16" font-weight="700" fill="#111827">{name}</text>
+  <text x="728" y="35" text-anchor="end" font-size="11.5" fill="#6b7280">{location}</text>
+  <line x1="32" y1="52" x2="728" y2="52" stroke="#f3f4f6" stroke-width="1"/>
+  <text x="32" y="74" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#2563eb">CURRENT ROLE &amp; FOCUS</text>
+  {''.join(roles_svg)}
+  <text x="32" y="176" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#2563eb">CORE STACK</text>
+  {''.join(stack_svg)}
+  <line x1="32" y1="294" x2="728" y2="294" stroke="#f3f4f6" stroke-width="1"/>
+  {''.join(links_svg)}
+</svg>
+"""
 USERNAME = os.environ.get("GH_USERNAME", "Ayyan-Kaito-Kid")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
 
@@ -177,7 +260,8 @@ def main():
         f.write(build_monthly_chart_svg(monthly_data))
 
     print("Generated assets/stats.svg and assets/monthly-activity.svg")
-
+    with open("assets/overview.svg", "w", encoding="utf-8") as f:
+        f.write(build_overview_svg())
 
 if __name__ == "__main__":
     main()
